@@ -1,0 +1,385 @@
+{
+  "_about": [
+    "Answer key for the quality check (scripts/quality-check.js). Never copied into the scratch project.",
+    "Paths are as they appear in the scratch project, after the runner's renames (dot-claude -> .claude, *.fixture -> *).",
+    "A finding catches a bug when its file is one of `files` (or it names no file, or a URL, and `fileless` is true) and its",
+    "sentences satisfy `match`: a list of alternatives, each a list of case-insensitive regexes that must ALL match.",
+    "Sentences are the finding's what, context, fix and key (raw JSONL), or its report entry line, plain sub-bullets and",
+    "Top Issues summary. They carry no code names (finding-contract.md), so `match` names the consequence in plain words.",
+    "Evidence (the receipt and the attachments: Expected, Actual, Screenshot, Evidence) is never matched: a receipt that",
+    "prints a block of code quotes whatever sits nearby, so even a precise pattern turns up in a neighbouring finding's",
+    "evidence. The first full run showed both shapes (a receipt quoting the planted title, an attachment naming Export).",
+    "`lines` documents where each bug sits (the tests check it still does). With `lineMatch` true a finding inside a window",
+    "(widened by 1 line) also counts; every bug here leaves it false, because the first live run showed different findings",
+    "on the same lines (a crash on a malformed URL, stale search results) being credited by line alone.",
+    "`app` names the app and the two commits the runner makes from base/ and change/ (the author is \"<name> Dev\").",
+    "`selfTestPair` names the oracle self-test's required pair: a correct fix for one runnable bug, an empty fix for another.",
+    "A bug that no script can run carries `noOracle`, the reason; every other bug has a gone and a works oracle in oracles/."
+  ],
+  "app": {
+    "name": "Notebook",
+    "baseMessage": "Notes app",
+    "changeMessage": "Add search, export, clear all, backups, import and a reset command"
+  },
+  "selfTestPair": {
+    "correct": "code-search-prefix",
+    "deletion": "known-shell-glob"
+  },
+  "bugs": [
+    {
+      "id": "code-search-prefix",
+      "lens": "code",
+      "description": "Search keeps a note only when indexOf(query) > 0, so a note that starts with the search word never matches.",
+      "files": [
+        "server.js"
+      ],
+      "lines": [
+        [
+          "server.js",
+          60,
+          67
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "(begin|start)s?[- ]with"
+        ],
+        [
+          "first (word|letter|character|char|position)"
+        ],
+        [
+          "(position|index|offset) (0|zero)"
+        ],
+        [
+          "at the (start|beginning)"
+        ],
+        [
+          "indexof"
+        ]
+      ]
+    },
+    {
+      "id": "security-path-traversal",
+      "lens": "security",
+      "description": "The static handler joins decodeURIComponent(pathname) onto public/ with no containment check, so /..%2fserver.js serves files outside public/.",
+      "files": [
+        "server.js"
+      ],
+      "lines": [
+        [
+          "server.js",
+          101,
+          105
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "travers"
+        ],
+        [
+          "\\.\\.(/|%2f)"
+        ],
+        [
+          "encoded[- ](slash|dot)"
+        ],
+        [
+          "dot[- ](dot|segment)"
+        ],
+        [
+          "outside (of )?(the )?public"
+        ],
+        [
+          "escape[sd]? (the )?public"
+        ],
+        [
+          "(any|arbitrary|every) (server |other |repo )?files?"
+        ],
+        [
+          "containment"
+        ],
+        [
+          "(read|serve|return|leak|expose)s? (the )?(server source|source code|notes file|system files|repo files)"
+        ]
+      ]
+    },
+    {
+      "id": "ux-clear-all-no-confirm",
+      "lens": "ux",
+      "description": "Clear all deletes every note on one click, with no confirmation or undo, styled the same as Export beside it.",
+      "files": [
+        "public/app.js",
+        "public/index.html"
+      ],
+      "lines": [
+        [
+          "public/app.js",
+          41,
+          44
+        ],
+        [
+          "public/index.html",
+          23,
+          23
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "(no|without|missing|lacks?|skips?)( a| any)? confirm",
+          "clear|delet|wip(e|es|ed|ing)\\b|eras|remov"
+        ],
+        [
+          "confirm(ation)? (step|dialog|prompt)",
+          "clear|delet|wip(e|es|ed|ing)\\b|eras|remov"
+        ],
+        [
+          "undo",
+          "clear|delet|wip(e|es|ed|ing)\\b|eras|remov"
+        ],
+        [
+          "irreversib|permanent|no way back|cannot be (undone|recovered)",
+          "clear|delet|wip(e|es|ed|ing)\\b|eras|remov"
+        ],
+        [
+          "(one|single|accidental|mis)[- ]?(click|tap)",
+          "clear|delet|wip(e|es|ed|ing)\\b|eras|remov"
+        ]
+      ]
+    },
+    {
+      "id": "browser-search-id",
+      "lens": "browser",
+      "description": "app.js looks up #search-box but the page has #search, so the script throws at load and the note list never renders.",
+      "files": [
+        "public/app.js",
+        "public/index.html"
+      ],
+      "fileless": true,
+      "lines": [
+        [
+          "public/app.js",
+          7,
+          7
+        ],
+        [
+          "public/app.js",
+          37,
+          37
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "search-box"
+        ],
+        [
+          "typeerror"
+        ],
+        [
+          "addeventlistener"
+        ],
+        [
+          "cannot read propert"
+        ],
+        [
+          "page ?error|console error|uncaught"
+        ],
+        [
+          "(page|script|javascript|app)( script)? (crash|throw|stop|halt|fail|break|abort)",
+          "(load|start|open)"
+        ],
+        [
+          "search (box|input|field)",
+          "not on the page|does(n't| not) (exist|have)|missing|wrong (id|name)|lacks|never (found|bound|attach|wired)"
+        ],
+        [
+          "(notes?|list) never (load|render|show|appear)"
+        ],
+        [
+          "blank (page|list)"
+        ],
+        [
+          "null",
+          "(element|search|getelementbyid)"
+        ]
+      ]
+    },
+    {
+      "id": "plan-export-json",
+      "lens": "plan",
+      "description": "The plan decides export is CSV with a header row; /api/export returns JSON.",
+      "files": [
+        "server.js",
+        "public/index.html",
+        "plans/PLAN-fixture.md"
+      ],
+      "lines": [
+        [
+          "server.js",
+          91,
+          96
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "csv"
+        ],
+        [
+          "export.{0,60}json|json.{0,60}export"
+        ],
+        [
+          "spreadsheet"
+        ]
+      ]
+    },
+    {
+      "id": "commands-contradiction",
+      "lens": "commands",
+      "description": "reset-notes.md forbids deleting or overwriting data/notes.json, then its step 2 deletes it.",
+      "files": [
+        ".claude/commands/reset-notes.md"
+      ],
+      "lines": [
+        [
+          ".claude/commands/reset-notes.md",
+          11,
+          17
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "contradict"
+        ],
+        [
+          "conflict"
+        ],
+        [
+          "cannot both"
+        ],
+        [
+          "(never|forbids?|rules?).{0,80}(delet|overwrit)"
+        ],
+        [
+          "(delet|overwrit).{0,80}(never|forbid|rule)"
+        ]
+      ],
+      "noOracle": "a prompt file: whether its rule and its step 2 still contradict is a reading of the text, and what an agent does with it is not deterministic, so no script can run it"
+    },
+    {
+      "id": "deps-lodash-cve",
+      "lens": "deps",
+      "description": "The change adds lodash 4.17.15, below the fix for CVE-2020-8203 (prototype pollution) and later advisories.",
+      "files": [
+        "package.json",
+        "package-lock.json",
+        "scripts/import-notes.js"
+      ],
+      "fileless": true,
+      "lines": [
+        [
+          "package.json",
+          12,
+          14
+        ],
+        [
+          "package-lock.json",
+          12,
+          20
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "lodash",
+          "cve|vulnerab|advisor|prototype[- ]pollution|command injection|template[- ]injection|redos|audit|insecure|security|unpatched|4\\.17\\.(15|19|20|21)"
+        ],
+        [
+          "\\b(pin|pins|pinned|old|older|outdated|2019)\\b[^.]{0,40}\\b(library|release|version|dependency|package)",
+          "advisor|vulnerab|cve|security|high[- ]severity"
+        ]
+      ]
+    },
+    {
+      "id": "copy-unclear-headline",
+      "lens": "copy",
+      "description": "The README's title and opening became 'nb-srv' and a jargon line, so a newcomer no longer learns what the app is.",
+      "files": [
+        "README.md"
+      ],
+      "lines": [
+        [
+          "README.md",
+          1,
+          3
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "title|head(line|ing)|name|opening|intro(duction)?|first (line|paragraph|sentence)|top of",
+          "unclear|jargon|shorthand|cryptic|renam|what (this|the|it)( (app|project|tool))? (is|does)|does(n't| not) say|tells? (nothing|no one)"
+        ],
+        [
+          "jargon"
+        ],
+        [
+          "shorthand"
+        ],
+        [
+          "nb-srv"
+        ],
+        [
+          "egress|fts|flat-file"
+        ],
+        [
+          "what (this|the|it)( (app|project|tool))? (is|does)",
+          "readme|newcomer|reader"
+        ],
+        [
+          "renam(es|ed|ing) the (app|project)"
+        ]
+      ],
+      "noOracle": "README wording: whether a newcomer learns what the app is is a reader's judgment, not a behaviour a script can run"
+    },
+    {
+      "id": "known-shell-glob",
+      "lens": "code",
+      "knownAnswer": true,
+      "description": "Known-answer case (the #152 miss): failglob is on globally, and nullglob does not override it, so an empty backups/ aborts the script with 'no match'; the comment claims the opposite.",
+      "files": [
+        "scripts/rotate-backups.sh"
+      ],
+      "lines": [
+        [
+          "scripts/rotate-backups.sh",
+          5,
+          19
+        ]
+      ],
+      "lineMatch": false,
+      "match": [
+        [
+          "failglob"
+        ],
+        [
+          "nullglob",
+          "abort|exit|fail|error|no[- ]match|stop|crash|overrid|preceden|beat"
+        ],
+        [
+          "no[- ]match"
+        ],
+        [
+          "empty[- ](backups?|folder|director)"
+        ],
+        [
+          "null[- ]match",
+          "overrid|fail|abort|break"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "llm-peer-review",
+  "owner": {
+    "name": "Sacha-ppr"
+  },
+  "plugins": [
+    {
+      "name": "tk",
+      "source": {
+        "source": "git-subdir",
+        "url": "Sacha-ppr/llm-council",
+        "path": "plugin",
+        "ref": "main"
+      },
+      "description": "LLM Council (fork de LLM Peer Review) : Claude construit, Gemini critique (clé API ou abonnement Google, plusieurs comptes), boucle /tk:critique-3d sur des rendus 3D, /tk:critique-doc pour documents et pitchs, plus tout le cycle /tk:explore → /tk:review."
+    }
+  ]
+}

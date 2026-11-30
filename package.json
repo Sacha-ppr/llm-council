@@ -1,0 +1,28 @@
+{
+  "name": "llm-peer-review",
+  "version": "8.0.25",
+  "description": "LLM Peer Review - multi-model AI debate for your project lifecycle",
+  "author": "Mayank Mankhand",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mayankmankhand/llm-peer-review.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mayankmankhand/llm-peer-review/issues"
+  },
+  "homepage": "https://github.com/mayankmankhand/llm-peer-review#readme",
+  "keywords": [
+    "cursor-ide",
+    "ai-tools",
+    "code-review",
+    "chatgpt",
+    "claude",
+    "developer-tools"
+  ],
+  "private": true,
+  "scripts": {
+    "test": "node scripts/release-check.js --tests-only",
+    "test:release": "node scripts/release-check.js"
+  }
+}
